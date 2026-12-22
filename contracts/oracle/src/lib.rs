@@ -929,12 +929,9 @@ impl OracleContract {
         admin.require_auth();
 
         // Reject the zero/burn address — it can never sign a transaction.
-        let zero_addr = Address::from_strkey(
+        let zero_addr = Address::from_str(
             &env,
-            &soroban_sdk::String::from_str(
-                &env,
-                "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2KM",
-            ),
+            "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2KM",
         );
         if new_admin == zero_addr {
             return Err(Error::InvalidAdmin);
@@ -1349,10 +1346,11 @@ mod tests {
             &2_000,
         );
         assert!(!client.has_result(&7));
-        assert_eq!(
+        // ResultEntry has no PartialEq, so match instead of assert_eq.
+        assert!(matches!(
             client.try_get_result(&7),
-            Err(Ok(Error::ResultNotFound)),
-        );
+            Err(Ok(Error::ResultNotFound))
+        ));
 
         client.submit_result(
             &second,
